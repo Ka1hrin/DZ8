@@ -13,6 +13,30 @@ namespace DZ8
         private Queue<BankTransaction> _transactions;
 
 
+        public BankAccount()
+        {
+            _bankNumber = BankId();
+            Balance = 0; 
+            Account = TypesOfAccount.Current; 
+            _transactions = new Queue<BankTransaction>();
+        }
+
+        public BankAccount(decimal balance)
+        {
+            _bankNumber = BankId();
+            Balance = balance;
+            Account = TypesOfAccount.Current;
+            _transactions = new Queue<BankTransaction>();
+        }
+
+        public BankAccount(TypesOfAccount account)
+        {
+            _bankNumber = BankId();
+            Balance = 0;
+            Account = account;
+            _transactions = new Queue<BankTransaction>();
+        }
+
         public BankAccount(decimal balance, TypesOfAccount account)
         {
             _bankNumber = BankId();
@@ -25,10 +49,11 @@ namespace DZ8
         {
             get { return _bankNumber; }
         }
+
         public decimal Balance
         {
             get { return _balance; }
-            private set
+            private set 
             {
                 if (value < 0)
                     throw new ArgumentException("Баланс не может быть отрицательным!");
@@ -48,9 +73,6 @@ namespace DZ8
         }
 
         #region
-        /// <summary>
-        /// метод, который переводит деньги с счета на входе на текущий
-        /// </summary>
         public void Transfer(BankAccount bankAccount, decimal money)
         {
             if (bankAccount == this)
@@ -59,57 +81,43 @@ namespace DZ8
                 throw new ArgumentNullException(nameof(bankAccount), "Счет не может быть пустым!");
 
             bankAccount.Withdraw(money);
-
             this.Deposit(money);
 
             Console.WriteLine($"Перевод {money} руб. выполнен успешно!");
         }
 
-        /// <summary>
-        /// Метод считает уникальный номер счета
-        /// </summary>
         private static int BankId()
         {
             return ++_bankId;
         }
-
         #endregion
-        /// <summary>
-        /// Метод проверяет баланс и снимает деньги со счета
-        /// </summary>
+
         public decimal Withdraw(decimal value)
         {
-
             if (value > _balance)
                 throw new ArgumentException("На счете недостаточно средств");
             if (value <= 0)
                 throw new ArgumentException("Число не может быть отрицательным!");
+
             _balance -= value;
             BankTransaction bankTransaction = new BankTransaction(-value);
             _transactions.Enqueue(bankTransaction);
-            
+
             return _balance;
         }
 
-        /// <summary>
-        /// Метод пополняет счет
-        /// </summary>
         public decimal Deposit(decimal value)
         {
             if (value <= 0)
                 throw new ArgumentException("Число не может быть отрицательным!");
+
             _balance += value;
-            
             BankTransaction bankTransaction = new BankTransaction(value);
             _transactions.Enqueue(bankTransaction);
 
             return _balance;
         }
 
-        /// <summary>
-        /// Метод, который записывет все опрерации в файл
-        /// using - необходим, чтобы файл в случае ошибки все равно был закрыт
-        /// </summary>
         public void Dispose()
         {
             GC.SuppressFinalize(this);
@@ -124,23 +132,17 @@ namespace DZ8
             }
 
             Console.WriteLine($"История транзакций счета {_bankNumber} сохранена в файл Transactions.txt");
-
         }
 
         #region
-        /// <summary>
-        /// Метод печатает информацию о счете
-        /// </summary>
         public void PrintInfo()
         {
             Console.WriteLine($"Номер счета: {_bankNumber}, тип счета: {BankHelp.EnumName(_account)}, баланс: {_balance}\n");
         }
     }
+
     internal static class BankHelp
     {
-        /// <summary>
-        /// Метод переводит тип TypesOfAccount в строку 
-        /// </summary>
         public static string EnumName(TypesOfAccount account)
         {
             return account switch

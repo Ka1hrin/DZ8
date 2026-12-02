@@ -93,7 +93,7 @@ namespace DopPDF
         public void PrintInfo()
         {
             string teamLeader = "";
-            if (TeamLeader != null)
+            if (TeamLeader is not null)
                 teamLeader = TeamLeader.Name;
             Console.WriteLine($"Заказчик: {Customer}, Номер проекта: {Id}, текст: {_description}, дедлайн: {_deadlines}, Тимлидер: {teamLeader}, Статус: {Help.EnumName(_status)}");
         }
